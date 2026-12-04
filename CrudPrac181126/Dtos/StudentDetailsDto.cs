@@ -20,6 +20,8 @@ namespace CrudPrac181126.Dtos
 
         public DateTime DateOfBirth { get; set; }
 
+        public List<int> CourseIds { get; set; } = new();
+
 
     }
 
@@ -32,6 +34,8 @@ namespace CrudPrac181126.Dtos
         public string PhoneNumber { get; set; } = default!;
         public Gender Gender { get; set; } = default!;
         public DateTime DateOfBirth { get; set; }
+
+        public List<int> CourseIds { get; set; } = new();
     }
 
     public class StudentUpdateDto
@@ -43,6 +47,8 @@ namespace CrudPrac181126.Dtos
         public string PhoneNumber { get; set; } = default!;
         public Gender Gender { get; set; } = default!;
         public DateTime DateOfBirth { get; set; }
+
+        public List<int> CourseIds { get; set; } = new();
     }
 
     public class ReturnMessageDto
@@ -67,5 +73,11 @@ namespace CrudPrac181126.Dtos
     {
         [DefaultValue(1)]
         public int PageNumber { get; set; } = 1;
+    }
+
+    public class CourseDto
+    {
+        public int CourseId { get; set; }
+        public string CourseName { get; set; } = default!;
     }
 }

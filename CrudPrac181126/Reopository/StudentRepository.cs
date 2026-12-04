@@ -39,8 +39,17 @@ namespace CrudPrac181126.Reopository
                     PhoneNumber = studentCreateDto.PhoneNumber,
                     Gender = studentCreateDto.Gender,
                     DateOfBirth = studentCreateDto.DateOfBirth,
+                    CreatedAt = DateTime.Now,
                     IsActive = true
                 };
+
+                foreach (var courseId in studentCreateDto.CourseIds)
+                {
+                    student.StudentCourses.Add(new StudentCourse
+                    {
+                        CourseId = courseId
+                    });
+                }
 
                 await _dbContext.Students.AddAsync(student);
                 await _dbContext.SaveChangesAsync();
@@ -90,7 +99,10 @@ namespace CrudPrac181126.Reopository
                 Email = s.Email,
                 PhoneNumber = s.PhoneNumber,
                 Gender = s.Gender,
-                DateOfBirth = s.DateOfBirth
+                DateOfBirth = s.DateOfBirth,
+                CourseIds = s.StudentCourses
+                .Select(sc => sc.CourseId)
+                .ToList()
             });
 
             var pageSize = 10;
@@ -124,6 +136,18 @@ namespace CrudPrac181126.Reopository
 
         }
 
+        public async Task<List<CourseDto>> GetAllCoursesAsync()
+        {
+            var courses = await _dbContext.Courses.Select(c => new CourseDto
+            {
+                CourseId = c.CourseId,
+                CourseName = c.CourseName
+            }).ToListAsync();
+            return courses;
+        }
+
+
+
         public async Task<ReturnMessageDto> UpdateStudentAsync(StudentUpdateDto dto)
         {
             var existingStudent = await _dbContext.Students.FirstOrDefaultAsync(s => s.StudentId == dto.StudentId && s.IsDeleted==false);
@@ -142,6 +166,36 @@ namespace CrudPrac181126.Reopository
             existingStudent.PhoneNumber = dto.PhoneNumber;
             existingStudent.Gender = dto.Gender;
             existingStudent.DateOfBirth = dto.DateOfBirth;
+            existingStudent.UpdatedAt = DateTime.Now;
+
+            var existingCourseIds = await _dbContext.StudentCourses
+                                        .Where(x => x.StudentId == dto.StudentId)
+                                        .Select(x => x.CourseId)
+                                        .ToListAsync();
+
+            var courseIdsToRemove = existingCourseIds
+                                    .Except(dto.CourseIds)
+                                    .ToList();
+
+            var courseIdsToAdd = dto.CourseIds
+                                 .Except(existingCourseIds)
+                                 .ToList();
+
+            var mappingsToRemove = await _dbContext.StudentCourses
+                                  .Where(x => x.StudentId == dto.StudentId &&
+                                   courseIdsToRemove.Contains(x.CourseId))
+                                   .ToListAsync();
+
+            _dbContext.StudentCourses.RemoveRange(mappingsToRemove);
+
+            foreach (var subjectId in courseIdsToAdd)
+            {
+                _dbContext.StudentCourses.Add(new StudentCourse
+                {
+                    StudentId = dto.StudentId,
+                    CourseId = subjectId
+                });
+            }
 
             await _dbContext.SaveChangesAsync();
             return new ReturnMessageDto
@@ -149,6 +203,20 @@ namespace CrudPrac181126.Reopository
                 Success = true,
                 Message = "Student updated successfully."
             };
+        }
+
+        public async Task<List<CourseDto>> GetStudentCoursesAsync(int studentId)
+        {
+            var courses = await _dbContext.StudentCourses
+                .Where(sc => sc.StudentId == studentId)
+                .Select(sc => new CourseDto
+                {
+                    CourseId = sc.Course.CourseId,
+                    CourseName = sc.Course.CourseName
+                })
+                .ToListAsync();
+
+            return courses;
         }
     }
 }
