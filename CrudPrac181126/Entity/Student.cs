@@ -27,5 +27,8 @@ namespace CrudPrac181126.Entity
         public bool IsDeleted { get; set; } = false;
 
         public bool IsActive { get; set; } = true;
+
+
+        public ICollection<StudentCourse> StudentCourses { get; set; } = new List<StudentCourse>();
     }
 }

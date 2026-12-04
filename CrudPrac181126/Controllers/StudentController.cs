@@ -24,6 +24,22 @@ namespace CrudPrac181126.Controllers
             return Ok(studentDetails);
         }
 
+        [HttpGet("GetAllCourses")]
+        public async Task<IActionResult> GetAllCourses()
+        {
+            var courses = await _studentRepository.GetAllCoursesAsync();
+
+            return Ok(courses);
+        }
+
+        [HttpGet("GetStudentCourses/{studentId}")]
+        public async Task<IActionResult> GetStudentCourses(int studentId)
+        {
+            var courses = await _studentRepository.GetStudentCoursesAsync(studentId);
+
+            return Ok(courses);
+        }
+
         [HttpPost("CreateStudent")]
 
         public async Task<IActionResult> CreateStudent([FromBody] StudentCreateDto studentCreateDto)

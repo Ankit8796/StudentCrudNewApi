@@ -12,5 +12,9 @@ namespace CrudPrac181126.Reopository.Interface
 
 
         Task<ReturnMessageDto> DeleteStudentAsync(int studentId);
+
+        Task<List<CourseDto>> GetAllCoursesAsync();
+
+        Task<List<CourseDto>> GetStudentCoursesAsync(int studentId);
     }
 }
